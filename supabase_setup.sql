@@ -1,3 +1,18 @@
+-- Admin list: only these emails can change content or see subscribers.
+-- Add your admin login email after running this file:
+--   insert into public.admin_users (email) values (lower('you@example.com'));
+create table admin_users (
+  email text primary key
+);
+alter table admin_users enable row level security; -- no policies: hidden from the API
+
+create or replace function public.is_admin()
+returns boolean language sql stable security definer set search_path = public as $$
+  select exists (select 1 from public.admin_users where email = lower(auth.jwt() ->> 'email'));
+$$;
+revoke all on function public.is_admin() from public;
+grant execute on function public.is_admin() to anon, authenticated;
+
 -- Create the table
 create table research_papers (
   id uuid default gen_random_uuid() primary key,
@@ -9,7 +24,9 @@ create table research_papers (
   tags text[] default '{}',
   image_url text,
   pdf_url text,
-  video_url text
+  video_url text,
+  source_url text, -- where the paper was originally published
+  license text     -- e.g. 'CC BY 4.0'
 );
 
 -- Enable Row Level Security (RLS)
@@ -25,18 +42,18 @@ create policy "Public papers are viewable by everyone"
 create policy "Admins can insert papers"
   on research_papers for insert
   to authenticated
-  with check (true);
+  with check (public.is_admin());
 
 create policy "Admins can delete papers"
   on research_papers for delete
   to authenticated
-  using (true);
+  using (public.is_admin());
 
 -- Policy: Admins can update papers
 create policy "Admins can update papers"
   on research_papers for update
   to authenticated
-  using (true);
+  using (public.is_admin());
 
 -- Create the global_conferences table
 create table global_conferences (
@@ -62,19 +79,19 @@ create policy "Public global_conferences are viewable by everyone"
 create policy "Admins can insert global_conferences"
   on global_conferences for insert
   to authenticated
-  with check (true);
+  with check (public.is_admin());
 
 -- Policy: Admins can update global_conferences
 create policy "Admins can update global_conferences"
   on global_conferences for update
   to authenticated
-  using (true);
+  using (public.is_admin());
 
 -- Policy: Admins can delete global_conferences
 create policy "Admins can delete global_conferences"
   on global_conferences for delete
   to authenticated
-  using (true);
+  using (public.is_admin());
 
 -- Create the newsletter_subscribers table
 create table newsletter_subscribers (
@@ -96,12 +113,12 @@ create policy "Anyone can subscribe to the newsletter"
 create policy "Admins can view subscribers"
   on newsletter_subscribers for select
   to authenticated
-  using (true);
+  using (public.is_admin());
 
 create policy "Admins can delete subscribers"
   on newsletter_subscribers for delete
   to authenticated
-  using (true);
+  using (public.is_admin());
 
 -- Create the events table
 create table events (
@@ -126,19 +143,19 @@ create policy "Public events are viewable by everyone"
 create policy "Admins can insert events"
   on events for insert
   to authenticated
-  with check (true);
+  with check (public.is_admin());
 
 -- Policy: Admins can update events
 create policy "Admins can update events"
   on events for update
   to authenticated
-  using (true);
+  using (public.is_admin());
 
 -- Policy: Admins can delete events
 create policy "Admins can delete events"
   on events for delete
   to authenticated
-  using (true);
+  using (public.is_admin());
 
 -- Create the faqs table
 create table faqs (
@@ -161,16 +178,16 @@ create policy "Public faqs are viewable by everyone"
 create policy "Admins can insert faqs"
   on faqs for insert
   to authenticated
-  with check (true);
+  with check (public.is_admin());
 
 -- Policy: Admins can update faqs
 create policy "Admins can update faqs"
   on faqs for update
   to authenticated
-  using (true);
+  using (public.is_admin());
 
 -- Policy: Admins can delete faqs
 create policy "Admins can delete faqs"
   on faqs for delete
   to authenticated
-  using (true);
+  using (public.is_admin());

@@ -37,9 +37,15 @@ serve(async (req) => {
       });
     }
 
-    const ADMIN_EMAIL = Deno.env.get("ADMIN_EMAIL");
+    // Admins are listed in the admin_users table (same list the database RLS policies use).
+    const { data: adminRow, error: adminCheckError } = await supabaseClient
+      .from("admin_users")
+      .select("email")
+      .eq("email", (userAuth.user.email ?? "").toLowerCase())
+      .maybeSingle();
+    if (adminCheckError) console.error("Admin check failed:", adminCheckError);
 
-    if (!ADMIN_EMAIL || userAuth.user.email !== ADMIN_EMAIL) {
+    if (!adminRow) {
       console.warn("Unauthorized attempt to access subscribers by:", userAuth.user.email);
       return new Response("Unauthorized: Only the admin user can access subscribers.", {
         status: 403,

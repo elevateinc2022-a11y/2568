@@ -3,6 +3,7 @@ import { GlobalConference } from '../types';
 import { getGlobalConferences, createGlobalConference, updateGlobalConference, deleteGlobalConference } from '../services/supabaseService';
 import { Loader2, Edit, Trash2 } from 'lucide-react';
 
+import { formatDate } from '../utils/formatDate';
 interface ConferenceManagementProps {
   initialConferences: GlobalConference[];
 }
@@ -144,7 +145,7 @@ const ConferenceManagement: React.FC<ConferenceManagementProps> = ({ initialConf
                     conferences.map(conference => (
                       <tr key={conference.id} className="border-b border-slate-50 hover:bg-slate-50">
                         <td className="py-4 pr-4 font-medium text-slate-900">{conference.title}</td>
-                        <td className="py-4 text-slate-600">{new Date(conference.date).toLocaleDateString()}</td>
+                        <td className="py-4 text-slate-600">{formatDate(conference.date)}</td>
                         <td className="py-4 text-slate-500 text-sm">{conference.location}</td>
                         <td className="py-4 text-right flex justify-end gap-2">
                           <button

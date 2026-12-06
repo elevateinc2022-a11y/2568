@@ -3,6 +3,21 @@ import { ResearchPaper, Event, FAQ, GlobalConference } from '../types';
 
 // --- Database Operations ---
 
+// Map a research_papers row (snake_case) to the app's ResearchPaper type.
+const mapPaper = (item: any): ResearchPaper => ({
+  id: item.id,
+  title: item.title,
+  author: item.author,
+  date: item.date,
+  abstract: item.abstract,
+  tags: item.tags || [],
+  imageUrl: item.image_url,
+  pdfUrl: item.pdf_url,
+  videoUrl: item.video_url,
+  sourceUrl: item.source_url || undefined,
+  license: item.license || undefined,
+});
+
 export const getPapers = async (): Promise<ResearchPaper[]> => {
   const { data, error } = await supabase
     .from('research_papers')
@@ -14,19 +29,7 @@ export const getPapers = async (): Promise<ResearchPaper[]> => {
     return [];
   }
   
-  // Map snake_case database columns to camelCase types if necessary
-  // Assuming your DB columns match the SQL provided in the instructions (title, author, abstract etc)
-  return data.map((item: any) => ({
-      id: item.id,
-      title: item.title,
-      author: item.author,
-      date: item.date,
-      abstract: item.abstract,
-      tags: item.tags || [],
-      imageUrl: item.image_url,
-      pdfUrl: item.pdf_url,
-      videoUrl: item.video_url
-  })) as ResearchPaper[];
+  return data.map(mapPaper);
 };
 
 export const getEvents = async (): Promise<Event[]> => {
@@ -209,7 +212,9 @@ export const updatePaper = async (
         tags: paperUpdates.tags,
         image_url: imageUrl,
         pdf_url: pdfUrl,
-        video_url: paperUpdates.videoUrl
+        video_url: paperUpdates.videoUrl,
+        source_url: paperUpdates.sourceUrl || null,
+        license: paperUpdates.license || null
       })
       .eq('id', id)
 
@@ -225,18 +230,7 @@ export const updatePaper = async (
     if (refetchError) throw refetchError;
 
 
-    // Map snake_case database columns to camelCase types
-    return {
-      id: data.id,
-      title: data.title,
-      author: data.author,
-      date: data.date,
-      abstract: data.abstract,
-      tags: data.tags || [],
-      imageUrl: data.image_url,
-      pdfUrl: data.pdf_url,
-      videoUrl: data.video_url
-    } as ResearchPaper;
+    return mapPaper(data);
 
   } catch (error) {
     console.error('Error updating paper:', error);
@@ -426,7 +420,8 @@ export const uploadPaperToLibrary = async (
   pdfFile: File,
   imageFile: File | null,
   tags: string[],
-  date?: string
+  date?: string,
+  extra?: { sourceUrl?: string; license?: string }
 ): Promise<ResearchPaper | null> => {
   try {
     // 1. Upload the PDF file
@@ -475,6 +470,8 @@ export const uploadPaperToLibrary = async (
           tags: tags.length > 0 ? tags : ['Research'], 
           image_url: imageUrl,
           pdf_url: pdfUrl,
+          source_url: extra?.sourceUrl || null,
+          license: extra?.license || null,
         },
       ])
       .select()
@@ -482,17 +479,7 @@ export const uploadPaperToLibrary = async (
 
     if (insertError) throw insertError;
 
-    // Return mapped object
-    return {
-        id: data.id,
-        title: data.title,
-        author: data.author,
-        date: data.date,
-        abstract: data.abstract,
-        tags: data.tags,
-        imageUrl: data.image_url,
-        pdfUrl: data.pdf_url
-    } as ResearchPaper;
+    return mapPaper(data);
 
   } catch (error) {
     console.error('Error in upload process:', error);

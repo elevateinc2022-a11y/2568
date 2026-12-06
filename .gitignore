@@ -24,3 +24,10 @@ dist-ssr
 *.sw?
 
 how_to_inspect_elements.md
+
+# Environment files (keep keys out of git)
+.env
+.env.*
+
+# Supabase CLI local cache
+supabase/.temp/

@@ -1,0 +1,34 @@
+{
+  "/": {
+    "title": "Ontario Educational Research Consortium (OERC)",
+    "description": "The Ontario Educational Research Consortium connects educators, researchers and policymakers through open research, events and collaboration to improve learning across Ontario."
+  },
+  "/about": {
+    "title": "About OERC",
+    "description": "Learn about the Ontario Educational Research Consortium: our mission, our team, and how we support evidence-based teaching and learning in Ontario."
+  },
+  "/research": {
+    "title": "Research Library",
+    "description": "Browse and search open educational research papers from Ontario and beyond, filtered by topic and year."
+  },
+  "/events": {
+    "title": "Events & Conferences",
+    "description": "Upcoming OERC events, workshops and global education research conferences."
+  },
+  "/membership": {
+    "title": "Get Involved",
+    "description": "Join the OERC community. Subscribe for updates on new research, resources, conferences and workshops for Ontario educators and researchers."
+  },
+  "/contact": {
+    "title": "Contact OERC",
+    "description": "Get in touch with the Ontario Educational Research Consortium to submit research, collaborate, or ask a question."
+  },
+  "/faq": {
+    "title": "Frequently Asked Questions",
+    "description": "Answers to common questions about the Ontario Educational Research Consortium, its research library and how to get involved."
+  },
+  "/privacy": {
+    "title": "Privacy Policy",
+    "description": "How the Ontario Educational Research Consortium collects, uses and protects your information."
+  }
+}

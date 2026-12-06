@@ -2,13 +2,13 @@ import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ChevronRight, ChevronLeft, Play, Pause, User, Calendar, BookOpen, Users, BarChart3, Bot, Loader2 } from 'lucide-react';
 import { ResearchPaper } from '../types';
-
+
+import { formatDate } from '../utils/formatDate';
 interface HomeProps {
-  setSelectedPaperId: (id: string | null) => void;
   papers: ResearchPaper[];
 }
 
-const Home: React.FC<HomeProps> = ({ setSelectedPaperId, papers }) => {
+const Home: React.FC<HomeProps> = ({ papers }) => {
   const navigate = useNavigate();
   const [activeIndex, setActiveIndex] = useState(0);
   const [isPaused, setIsPaused] = useState(false);
@@ -115,7 +115,7 @@ const Home: React.FC<HomeProps> = ({ setSelectedPaperId, papers }) => {
                     <User className="h-4 w-4 mr-2" />
                     <span className="mr-4">{currentPaper.author}</span>
                     <Calendar className="h-4 w-4 mr-2" />
-                    <span>{new Date(currentPaper.date).toLocaleDateString()}</span>
+                    <span>{formatDate(currentPaper.date)}</span>
                 </div>
 
                 <p key={`abs-${currentPaper.id}`} className="text-slate-600 text-lg leading-relaxed mb-8 animate-in fade-in slide-in-from-bottom-4 duration-500 line-clamp-3">
@@ -123,7 +123,7 @@ const Home: React.FC<HomeProps> = ({ setSelectedPaperId, papers }) => {
                 </p>
 
                 <div className="mt-auto pt-6 border-t border-slate-100 flex items-center justify-between">
-                    <button onClick={() => { navigate('/research'); setSelectedPaperId(currentPaper.id); }} className="text-brand-700 font-semibold hover:text-brand-800 transition-colors flex items-center">
+                    <button onClick={() => navigate(`/research/${currentPaper.id}`)} className="text-brand-700 font-semibold hover:text-brand-800 transition-colors flex items-center">
                         Read Full Paper <ChevronRight className="ml-1 h-4 w-4" />
                     </button>
 

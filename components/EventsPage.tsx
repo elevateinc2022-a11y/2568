@@ -3,7 +3,8 @@ import { Calendar, Globe, MapPin, Loader2 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { getEvents, getGlobalConferences } from '../services/supabaseService';
 import { Event, GlobalConference } from '../types';
-
+
+import { formatDate } from '../utils/formatDate';
 const EventsPage: React.FC = () => {
   const navigate = useNavigate();
   const [events, setEvents] = useState<Event[]>([]);
@@ -58,7 +59,7 @@ const EventsPage: React.FC = () => {
                     <div className="flex justify-between items-start mb-4">
                       <h3 className="text-xl font-bold text-slate-900">{event.title}</h3>
                       <div className="bg-brand-50 text-brand-700 text-xs font-bold px-3 py-1 rounded-full uppercase tracking-wide shrink-0 ml-4">
-                        {new Date(event.date).toLocaleDateString()}
+                        {formatDate(event.date)}
                       </div>
                     </div>
                     <p className="text-slate-600 mb-4 leading-relaxed flex-grow">{event.description}</p>
@@ -116,7 +117,7 @@ const EventsPage: React.FC = () => {
                                       <p className="text-sm text-slate-600 mt-1">{conf.description}</p>
                                   </div>
                                   <div className="text-sm text-slate-700">
-                                      {new Date(conf.date).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })}
+                                      {formatDate(conf.date, 'en-US', { year: 'numeric', month: 'long', day: 'numeric' })}
                                   </div>
                                   <div className="text-sm text-slate-700">{conf.location}</div>
                               </a>
@@ -130,7 +131,7 @@ const EventsPage: React.FC = () => {
                                       <p className="text-sm text-slate-600 mt-1">{conf.description}</p>
                                   </div>
                                   <div className="text-sm text-slate-700">
-                                      {new Date(conf.date).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })}
+                                      {formatDate(conf.date, 'en-US', { year: 'numeric', month: 'long', day: 'numeric' })}
                                   </div>
                                   <div className="text-sm text-slate-700">{conf.location}</div>
                               </div>

@@ -37,8 +37,21 @@ serve(async (req) => {
       });
     }
 
-    // You might want to add additional checks here to ensure the user is an admin
-    // For now, any authenticated user can delete subscribers.
+    // Admins are listed in the admin_users table (same list the database RLS policies use).
+    const { data: adminRow, error: adminCheckError } = await supabaseClient
+      .from("admin_users")
+      .select("email")
+      .eq("email", (userAuth.user.email ?? "").toLowerCase())
+      .maybeSingle();
+    if (adminCheckError) console.error("Admin check failed:", adminCheckError);
+
+    if (!adminRow) {
+      console.warn("Unauthorized attempt to remove a subscriber by:", userAuth.user.email);
+      return new Response("Unauthorized: Only the admin user can remove subscribers.", {
+        status: 403,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
 
     const { id } = await req.json();
 

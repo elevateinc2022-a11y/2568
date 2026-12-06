@@ -9,6 +9,8 @@ export interface ResearchPaper {
   imageUrl?: string;
   pdfUrl?: string;
   videoUrl?: string;
+  sourceUrl?: string; // where the paper was originally published
+  license?: string;   // e.g. "CC BY 4.0" (see utils/licenses.ts)
 }
 
 

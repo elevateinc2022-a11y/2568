@@ -3,6 +3,12 @@ import { Resend } from "npm:resend";
 
 const RESEND_API_KEY = Deno.env.get("RESEND_API_KEY");
 const ADMIN_EMAIL = Deno.env.get("ADMIN_EMAIL"); // Re-added ADMIN_EMAIL constant
+// Shared secret sent by the database webhook in the "x-webhook-secret" header.
+// Without it, anyone holding the public anon key could trigger emails to any address.
+const WEBHOOK_SECRET = Deno.env.get("WEBHOOK_SECRET");
+
+const escapeHtml = (s: string) =>
+  s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]!));
 
 // The default CORS headers are fine for this function.
 const corsHeaders = {
@@ -28,13 +34,22 @@ serve(async (req) => {
     );
   }
 
+  // Only the database webhook (which knows the secret) may call this function.
+  if (!WEBHOOK_SECRET || req.headers.get("x-webhook-secret") !== WEBHOOK_SECRET) {
+    console.warn("Rejected call to send-newsletter-email without a valid webhook secret.");
+    return new Response(JSON.stringify({ error: "Unauthorized" }), {
+      status: 401,
+      headers: { ...corsHeaders, "Content-Type": "application/json" },
+    });
+  }
+
   try {
     const record = await req.json();
 
     // Extract email from the new record in the 'newsletter_subscribers' table.
     const userEmail = record?.record?.email;
 
-    if (!userEmail) {
+    if (typeof userEmail !== "string" || !/^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/.test(userEmail)) {
       console.warn("Webhook received without an email in the record.", { record });
       return new Response(
         JSON.stringify({ error: "Email is missing from the new subscriber record." }),
@@ -80,7 +95,7 @@ serve(async (req) => {
         from: "OERC Admin Notifications <info@oerc.ca>", // Updated from address
         to: [ADMIN_EMAIL],
         subject: `New Newsletter Subscriber: ${userEmail}`,
-        html: `<p>A new user has subscribed to the OERC newsletter:</p><p><strong>Email:</strong> ${userEmail}</p>`,
+        html: `<p>A new user has subscribed to the OERC newsletter:</p><p><strong>Email:</strong> ${escapeHtml(userEmail)}</p>`,
       });
 
       if (adminError) {

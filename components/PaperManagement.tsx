@@ -2,7 +2,8 @@ import React, { useState } from 'react';
 import { ResearchPaper } from '../types';
 import { uploadPaperToLibrary, deletePaper, updatePaper } from '../services/supabaseService';
 import { Loader2, Trash2, Upload, Image as ImageIcon, Edit } from 'lucide-react';
-
+import { formatDate, todayLocal } from '../utils/formatDate';
+import { LICENSE_OPTIONS } from '../utils/licenses';
 
 interface PaperManagementProps {
   papers: ResearchPaper[];
@@ -21,7 +22,21 @@ const PaperManagement: React.FC<PaperManagementProps> = ({ papers, setPapers }) 
   const [newDate, setNewDate] = useState('');
   const [newFile, setNewFile] = useState<File | null>(null);
   const [newImage, setNewImage] = useState<File | null>(null);
+  const [newSourceUrl, setNewSourceUrl] = useState('');
+  const [newLicense, setNewLicense] = useState('');
   const [uploading, setUploading] = useState(false);
+
+  const resetForm = () => {
+    setNewTitle('');
+    setNewAuthor('');
+    setNewAbstract('');
+    setNewTags('');
+    setNewDate('');
+    setNewFile(null);
+    setNewImage(null);
+    setNewSourceUrl('');
+    setNewLicense('');
+  };
 
   const handleUpload = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -33,21 +48,18 @@ const PaperManagement: React.FC<PaperManagementProps> = ({ papers, setPapers }) 
     const tagsArray = newTags.split(',').map(t => t.trim()).filter(t => t.length > 0);
 
     // Use today's date if no date is selected
-    const finalDate = newDate || new Date().toISOString().split('T')[0];
+    const finalDate = newDate || todayLocal();
 
     // Call Supabase Service
-    const uploadedPaper = await uploadPaperToLibrary(newTitle, newAuthor, newAbstract, newFile, newImage, tagsArray, finalDate);
+    const uploadedPaper = await uploadPaperToLibrary(newTitle, newAuthor, newAbstract, newFile, newImage, tagsArray, finalDate, {
+      sourceUrl: newSourceUrl.trim(),
+      license: newLicense,
+    });
 
     if (uploadedPaper) {
       setPapers(prev => [uploadedPaper, ...prev]);
       alert("Paper uploaded successfully!");
-      setNewTitle('');
-      setNewAuthor('');
-      setNewAbstract('');
-      setNewTags('');
-      setNewDate('');
-      setNewFile(null);
-      setNewImage(null);
+      resetForm();
       setActiveTab('list');
     } else {
       alert("Failed to upload paper. Ensure you are logged in and file is valid.");
@@ -73,6 +85,8 @@ const PaperManagement: React.FC<PaperManagementProps> = ({ papers, setPapers }) 
     setNewAbstract(paper.abstract);
     setNewTags(paper.tags ? paper.tags.join(', ') : '');
     setNewDate(new Date(paper.date).toISOString().split('T')[0]);
+    setNewSourceUrl(paper.sourceUrl || '');
+    setNewLicense(paper.license || '');
     // Files cannot be pre-filled, user will need to re-upload if needed
     setNewFile(null); 
     setNewImage(null);
@@ -85,7 +99,7 @@ const PaperManagement: React.FC<PaperManagementProps> = ({ papers, setPapers }) 
 
     setUploading(true);
     const tagsArray = newTags.split(',').map(t => t.trim()).filter(t => t.length > 0);
-    const finalDate = newDate || new Date().toISOString().split('T')[0];
+    const finalDate = newDate || todayLocal();
 
     const updatedPaper = await updatePaper(
       editingPaper.id,
@@ -97,6 +111,8 @@ const PaperManagement: React.FC<PaperManagementProps> = ({ papers, setPapers }) 
         date: finalDate,
         pdfUrl: editingPaper.pdfUrl, // Keep existing if not new file
         imageUrl: editingPaper.imageUrl, // Keep existing if not new file
+        sourceUrl: newSourceUrl.trim(),
+        license: newLicense,
       },
       newFile,
       newImage
@@ -106,13 +122,7 @@ const PaperManagement: React.FC<PaperManagementProps> = ({ papers, setPapers }) 
       setPapers(prev => prev.map(p => p.id === updatedPaper.id ? updatedPaper : p));
       alert("Paper updated successfully!");
       setEditingPaper(null);
-      setNewTitle('');
-      setNewAuthor('');
-      setNewAbstract('');
-      setNewTags('');
-      setNewDate('');
-      setNewFile(null);
-      setNewImage(null);
+      resetForm();
       setActiveTab('list');
     } else {
       alert("Failed to update paper.");
@@ -130,7 +140,7 @@ const PaperManagement: React.FC<PaperManagementProps> = ({ papers, setPapers }) 
           Manage Papers
         </button>
         <button 
-          onClick={() => { setActiveTab('upload'); setEditingPaper(null); }}
+          onClick={() => { setActiveTab('upload'); setEditingPaper(null); resetForm(); }}
           className={`px-6 py-4 font-medium text-sm ${activeTab === 'upload' ? 'bg-brand-50 text-brand-700 border-b-2 border-brand-700' : 'text-slate-600 hover:bg-slate-50'}`}
         >
           {editingPaper ? "Edit Paper" : "Upload New Paper"}
@@ -154,7 +164,7 @@ const PaperManagement: React.FC<PaperManagementProps> = ({ papers, setPapers }) 
                   <tr key={paper.id} className="border-b border-slate-50 hover:bg-slate-50">
                     <td className="py-4 pr-4 font-medium text-slate-900">{paper.title}</td>
                     <td className="py-4 text-slate-600">{paper.author}</td>
-                    <td className="py-4 text-slate-500 text-sm">{new Date(paper.date.replace(/-/g, '/')).toLocaleDateString()}</td>
+                    <td className="py-4 text-slate-500 text-sm">{formatDate(paper.date)}</td>
                     <td className="py-4 text-right flex justify-end gap-2">
                       <button 
                         onClick={() => handleEditClick(paper)}
@@ -233,6 +243,36 @@ const PaperManagement: React.FC<PaperManagementProps> = ({ papers, setPapers }) 
             <div>
                <label className="block text-sm font-bold text-slate-700 mb-2">Tags (Comma Separated)</label>
                <input value={newTags} onChange={e => setNewTags(e.target.value)} placeholder="e.g. Literacy, STEM, Policy" className="w-full px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-brand-500 outline-none" />
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <div>
+                 <label className="block text-sm font-bold text-slate-700 mb-2">Original Source Link (Optional)</label>
+                 <input
+                   type="url"
+                   value={newSourceUrl}
+                   onChange={e => setNewSourceUrl(e.target.value)}
+                   placeholder="https://doi.org/... or journal page"
+                   className="w-full px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-brand-500 outline-none"
+                 />
+                 <p className="text-xs text-slate-500 mt-1">Where the paper was first published. Required for credit under most CC licenses.</p>
+              </div>
+              <div>
+                 <label className="block text-sm font-bold text-slate-700 mb-2">License</label>
+                 <select
+                   value={newLicense}
+                   onChange={e => setNewLicense(e.target.value)}
+                   className="w-full px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-brand-500 outline-none bg-white"
+                 >
+                   <option value="">Not specified</option>
+                   {LICENSE_OPTIONS.map(l => (
+                     <option key={l.value} value={l.value}>{l.label}</option>
+                   ))}
+                 </select>
+                 <p className="text-xs text-slate-500 mt-1">
+                   {LICENSE_OPTIONS.find(l => l.value === newLicense)?.hint || 'Check the paper for its license before publishing.'}
+                 </p>
+              </div>
             </div>
 
             <button 

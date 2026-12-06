@@ -3,6 +3,7 @@ import { Event } from '../types';
 import { getEvents, createEvent, updateEvent, deleteEvent } from '../services/supabaseService';
 import { Loader2, Edit, Trash2 } from 'lucide-react';
 
+import { formatDate } from '../utils/formatDate';
 interface EventManagementProps {
   initialEvents: Event[];
 }
@@ -24,7 +25,7 @@ const EventManagement: React.FC<EventManagementProps> = ({ initialEvents }) => {
       setLoading(true);
       const fetchedEvents = await getEvents();
       setEvents(fetchedEvents);
-      console.log("Fetched Events with IDs:", fetchedEvents.map(event => ({ id: event.id, title: event.title, date: new Date(event.date).toLocaleDateString(), location: event.location })));
+      console.log("Fetched Events with IDs:", fetchedEvents.map(event => ({ id: event.id, title: event.title, date: formatDate(event.date), location: event.location })));
       setLoading(false);
     };
     loadEvents();
@@ -141,7 +142,7 @@ const EventManagement: React.FC<EventManagementProps> = ({ initialEvents }) => {
                     events.map(event => (
                       <tr key={event.id} className="border-b border-slate-50 hover:bg-slate-50">
                         <td className="py-4 pr-4 font-medium text-slate-900">{event.title}</td>
-                        <td className="py-4 text-slate-600">{new Date(event.date).toLocaleDateString()}</td>
+                        <td className="py-4 text-slate-600">{formatDate(event.date)}</td>
                         <td className="py-4 text-slate-500 text-sm">{event.location}</td>
                         <td className="py-4 text-right flex justify-end gap-2">
                           <button
