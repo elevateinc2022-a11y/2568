@@ -1,5 +1,5 @@
 import React from 'react';
-import { Mail } from 'lucide-react';
+import { Mail, Linkedin } from 'lucide-react';
 import { Link } from 'react-router-dom';
 
 const QUICK_LINKS = [
@@ -37,6 +37,15 @@ const Footer: React.FC = () => {
               <a href="mailto:contact@oerc.ca" className="flex items-center hover:text-white transition-colors">
                 <Mail className="h-4 w-4 mr-2" />
                 <span>contact@oerc.ca</span>
+              </a>
+              <a
+                href="https://www.linkedin.com/company/oerc-ca"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex items-center hover:text-white transition-colors"
+              >
+                <Linkedin className="h-4 w-4 mr-2" />
+                <span>Follow us on LinkedIn</span>
               </a>
             </div>
           </div>
