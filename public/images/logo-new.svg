@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1080" viewBox="0 0 1080 1080">
+  <!-- OERC logo, redrawn. Source file for logo-new.png. The lettering uses the
+       Candara font, so export the PNG on a computer that has it (any Windows PC). -->
+  <defs>
+    <linearGradient id="leafL" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#1f9d5c"/>
+      <stop offset="1" stop-color="#55b04e"/>
+    </linearGradient>
+    <linearGradient id="leafR" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#8cc04b"/>
+      <stop offset="1" stop-color="#6fb650"/>
+    </linearGradient>
+    <linearGradient id="pageL" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#7cc24c"/>
+      <stop offset="1" stop-color="#149a64"/>
+    </linearGradient>
+    <linearGradient id="pageR" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#17559f"/>
+      <stop offset="1" stop-color="#18a0dc"/>
+    </linearGradient>
+    <!-- text baselines: top reads clockwise over the top, bottom reads left to right under the bottom -->
+    <path id="arcTop" d="M 100 540 A 440 440 0 0 1 980 540"/>
+    <path id="arcBottom" d="M 56 540 A 484 484 0 0 0 1024 540"/>
+  </defs>
+
+  <!-- white disc with a band between two rings for the name -->
+  <circle cx="540" cy="540" r="526" fill="#ffffff" stroke="#123a7a" stroke-width="9"/>
+  <circle cx="540" cy="540" r="398" fill="none" stroke="#123a7a" stroke-width="3"/>
+
+  <g font-family="Candara, 'Segoe UI', sans-serif" font-size="72" font-weight="bold" fill="#123a7a" text-anchor="middle">
+    <text letter-spacing="1"><textPath href="#arcTop" startOffset="50%">Ontario Educational Research</textPath></text>
+    <text letter-spacing="1"><textPath href="#arcBottom" startOffset="50%">Consortium</textPath></text>
+  </g>
+  <!-- separators between the two parts of the name -->
+  <circle cx="112" cy="713" r="10" fill="#55b04e"/>
+  <circle cx="968" cy="713" r="10" fill="#55b04e"/>
+
+  <!-- emblem: maple leaf rising from an open book, with the initials below -->
+  <g transform="translate(540 540) scale(1.08) translate(-540 -442)">
+    <!-- leaf (its base is hidden behind the pages) -->
+    <path fill="url(#leafL)" d="M540 235 L524 283 L500 265 L506 323 L458 287 L466 335 L436 327 L444 363 L390 331 L400 365 L430 385 L540 435 Z"/>
+    <path fill="url(#leafR)" d="M540 235 L556 283 L580 265 L574 323 L622 287 L614 335 L644 327 L636 363 L690 331 L680 365 L650 385 L540 435 Z"/>
+
+    <!-- book cover -->
+    <path fill="none" stroke="#123a7a" stroke-width="20" stroke-linejoin="miter"
+          d="M262 372 L272 446 C372 434 470 444 540 486 C610 444 708 434 808 446 L818 372"/>
+    <!-- pages -->
+    <path fill="url(#pageL)" stroke="#ffffff" stroke-width="7" stroke-linejoin="round"
+          d="M540 466 C480 414 390 396 292 402 L292 350 C392 344 482 364 540 420 Z"/>
+    <path fill="url(#pageR)" stroke="#ffffff" stroke-width="7" stroke-linejoin="round"
+          d="M540 466 C600 414 690 396 788 402 L788 350 C688 344 598 364 540 420 Z"/>
+
+    <text x="540" y="652" text-anchor="middle" font-family="Candara, 'Segoe UI', sans-serif"
+          font-size="214" font-weight="bold" fill="#123a7a" letter-spacing="-2">OERC</text>
+  </g>
+</svg>

@@ -4,7 +4,7 @@ import { useEffect } from 'react';
 export const SITE_URL = 'https://oerc.ca';
 export const SITE_NAME = 'Ontario Educational Research Consortium (OERC)';
 export const SHORT_NAME = 'OERC';
-export const DEFAULT_IMAGE = `${SITE_URL}/images/my_logo.png.png`;
+export const DEFAULT_IMAGE = `${SITE_URL}/images/logo-new.png`;
 
 export interface PageMeta {
   title: string;

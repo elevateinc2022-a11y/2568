@@ -81,7 +81,7 @@ serve(async (req) => {
   </p>
   <p>Warm regards,<br>The OERC Team</p>
   <!-- Logo at the end -->
-  <img src="https://drive.google.com/uc?export=view&id=10MGE-Cx0lNcBIrcizMqVYN6OEIw3kvZf" 
+  <img src="https://oerc.ca/images/logo-small.png" 
        alt="OERC Logo" width="100" 
        style="display:block; margin:20px auto 0 auto;">
 ${emailFooter(unsubscribeToken)}`,

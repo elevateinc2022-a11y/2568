@@ -13,7 +13,7 @@ import path from 'node:path';
 const SITE_URL = 'https://oerc.ca';
 const SITE_NAME = 'Ontario Educational Research Consortium (OERC)';
 const SHORT_NAME = 'OERC';
-const DEFAULT_IMAGE = `${SITE_URL}/images/my_logo.png.png`;
+const DEFAULT_IMAGE = `${SITE_URL}/images/logo-new.png`;
 
 const root = process.cwd();
 const dist = path.join(root, 'dist');
