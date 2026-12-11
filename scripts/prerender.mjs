@@ -196,7 +196,7 @@ for (const p of papers) {
     title: p.title,
     description: truncate(p.abstract),
     urlPath,
-    image: p.image_url,
+    image: /^https?:\/\/([a-z0-9-]+\.)?picsum\.photos\//i.test(p.image_url || '') ? undefined : p.image_url || undefined,
     type: 'article',
     extraHead: citation,
     body,

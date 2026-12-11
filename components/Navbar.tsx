@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { NavLink, useNavigate } from 'react-router-dom'; // Added NavLink and useNavigate
+import { Link, NavLink, useNavigate } from 'react-router-dom';
 import { Page } from '../types';
 import { Menu, X } from 'lucide-react';
 
@@ -55,13 +55,13 @@ const Navbar: React.FC<NavbarProps> = ({ currentUser, onSignOut }) => {
     <nav className="bg-white shadow-md sticky top-0 z-50">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex justify-between h-20">
-          <div className="flex items-center cursor-pointer" onClick={() => navigate('/')}>
-            <img src={import.meta.env.BASE_URL + 'images/logo-small.png'} alt="OERC Logo" className="h-10 w-10 object-contain" />
+          <Link to="/" className="flex items-center" aria-label="OERC home">
+            <img src={import.meta.env.BASE_URL + 'images/logo-small.png'} alt="" className="h-10 w-10 object-contain" />
             <div className="ml-3">
               <span className="block text-xl font-bold text-brand-900 tracking-tight leading-none">OERC</span>
               <span className="block text-xs font-medium text-brand-600 uppercase tracking-widest">Ontario Educational Research Consortium</span>
             </div>
-          </div>
+          </Link>
 
           {/* Desktop Menu */}
           <div className="hidden md:flex items-center space-x-6 lg:space-x-8">
@@ -96,7 +96,9 @@ const Navbar: React.FC<NavbarProps> = ({ currentUser, onSignOut }) => {
           <div className="flex items-center md:hidden">
             <button
               onClick={() => setIsOpen(!isOpen)}
-              className="text-slate-600 hover:text-brand-700 focus:outline-none"
+              aria-label={isOpen ? 'Close menu' : 'Open menu'}
+              aria-expanded={isOpen}
+              className="text-slate-600 hover:text-brand-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 rounded"
             >
               {isOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
             </button>

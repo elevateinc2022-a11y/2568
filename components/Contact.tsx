@@ -10,7 +10,7 @@ const Contact: React.FC = () => (
          <div className="md:w-1/2 h-64 md:h-auto">
             <img 
               src={import.meta.env.BASE_URL + 'images/contact.png'} 
-              alt="OERC Office" 
+              alt="" 
               className="w-full h-full object-cover"
             />
          </div>
@@ -23,10 +23,10 @@ const Contact: React.FC = () => (
                     We are always looking to collaborate with educators and researchers. Reach out to us for general inquiries or partnership opportunities.
                   </p>
                   
-                  <div className="flex items-center text-slate-700 bg-slate-50 p-4 rounded-lg border border-slate-100">
+                  <a href="mailto:contact@oerc.ca" className="flex items-center text-slate-700 bg-slate-50 p-4 rounded-lg border border-slate-100 hover:border-brand-300 hover:text-brand-700 transition-colors">
                      <Mail className="h-5 w-5 mr-3 text-brand-600" />
                      <span className="font-medium">contact@oerc.ca</span>
-                  </div>
+                  </a>
                </div>
             </div>
          </div>

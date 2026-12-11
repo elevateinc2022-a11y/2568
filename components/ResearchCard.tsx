@@ -3,6 +3,7 @@ import { ResearchPaper } from '../types';
 import { Calendar, User, ArrowRight } from 'lucide-react';
 
 import { formatDate } from '../utils/formatDate';
+import { paperImage } from '../utils/paperImage';
 interface ResearchCardProps {
   paper: ResearchPaper;
   onClick: (paper: ResearchPaper) => void;
@@ -16,8 +17,8 @@ const ResearchCard: React.FC<ResearchCardProps> = ({ paper, onClick }) => {
     >
       <div className="h-48 overflow-hidden">
         <img 
-          src={paper.imageUrl || "https://picsum.photos/seed/default/800/400"} 
-          alt={paper.title} 
+          src={paperImage(paper)} 
+          alt="" 
           className="w-full h-full object-cover transform group-hover:scale-105 transition-transform duration-500"
         />
       </div>

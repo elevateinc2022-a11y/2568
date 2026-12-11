@@ -1,35 +1,36 @@
 import React, { useState } from 'react';
-import { Mail, Check, X } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { Mail, Check, Loader2 } from 'lucide-react';
 import { supabase } from '../supabaseClient';
-import PrivacyPolicyContent from './PrivacyPolicyContent';
+
+type Status = 'idle' | 'sending' | 'success' | 'error';
 
 const MembershipPage: React.FC = () => {
   const [newsletterEmail, setNewsletterEmail] = useState('');
-  const [newsletterSuccess, setNewsletterSuccess] = useState(false);
-  const [showPrivacyModal, setShowPrivacyModal] = useState(false);
+  const [status, setStatus] = useState<Status>('idle');
 
   const handleNewsletterSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!newsletterEmail) return;
+    const email = newsletterEmail.trim();
+    if (!email || status === 'sending') return;
+    setStatus('sending');
 
     let { error } = await supabase
       .from('newsletter_subscribers')
-      .insert({ email: newsletterEmail });
+      .insert({ email });
 
     // Already on the list (error 23505 = duplicate email). If they had unsubscribed,
     // this makes them active again; if they are still subscribed it changes nothing.
     if (error?.code === '23505') {
-      ({ error } = await supabase.rpc('resubscribe_newsletter', { p_email: newsletterEmail }));
+      ({ error } = await supabase.rpc('resubscribe_newsletter', { p_email: email }));
     }
 
     if (error) {
-      alert('Subscription failed');
       console.error('Supabase subscription error:', error);
+      setStatus('error');
     } else {
-      alert('Subscribed successfully! Please check your email.');
-      setNewsletterSuccess(true);
       setNewsletterEmail('');
-      setTimeout(() => setNewsletterSuccess(false), 3000);
+      setStatus('success');
     }
   };
 
@@ -61,59 +62,46 @@ const MembershipPage: React.FC = () => {
             <p className="text-brand-100 mb-8 max-w-2xl mx-auto">
                 Subscribe to our newsletter to receive latest updates.
             </p>
-            {newsletterSuccess ? (
-                <div className="bg-green-500/20 border border-green-500/50 text-green-100 px-6 py-4 rounded-lg inline-flex items-center">
-                    <Check className="h-5 w-5 mr-2" />
-                    <span>Subscribed successfully! Check your inbox.</span>
+            {status === 'success' ? (
+                <div role="status" className="bg-green-500/20 border border-green-500/50 text-green-100 px-6 py-4 rounded-lg inline-flex items-center">
+                    <Check className="h-5 w-5 mr-2 shrink-0" />
+                    <span>You are subscribed. Please check your inbox for a welcome email.</span>
                 </div>
             ) : (
                 <div className="max-w-md mx-auto">
                     <form onSubmit={handleNewsletterSubmit} className="flex flex-col sm:flex-row gap-4 mb-4">
-                        <input 
-                            type="email" 
+                        <input
+                            type="email"
                             required
                             value={newsletterEmail}
                             onChange={(e) => setNewsletterEmail(e.target.value)}
-                            placeholder="Enter your email address" 
-                            className="flex-1 px-4 py-3 rounded-lg text-slate-900 focus:outline-none focus:ring-2 focus:ring-brand-400" 
+                            placeholder="Enter your email address"
+                            aria-label="Email address"
+                            className="flex-1 px-4 py-3 rounded-lg text-slate-900 focus:outline-none focus:ring-2 focus:ring-brand-400"
                         />
-                        <button type="submit" className="bg-brand-500 hover:bg-brand-400 text-white font-bold px-6 py-3 rounded-lg transition-colors shadow-lg">
-                            Subscribe
+                        <button
+                            type="submit"
+                            disabled={status === 'sending'}
+                            className="inline-flex items-center justify-center bg-brand-500 hover:bg-brand-400 text-white font-bold px-6 py-3 rounded-lg transition-colors shadow-lg disabled:opacity-60 disabled:cursor-not-allowed"
+                        >
+                            {status === 'sending' && <Loader2 className="h-5 w-5 animate-spin mr-2" />}
+                            {status === 'sending' ? 'Subscribing...' : 'Subscribe'}
                         </button>
                     </form>
+                    {status === 'error' && (
+                        <p role="alert" className="bg-red-500/20 border border-red-400/50 text-red-100 text-sm px-4 py-3 rounded-lg mb-4">
+                            We could not subscribe you just now. Please try again in a moment, or email us at{' '}
+                            <a href="mailto:contact@oerc.ca" className="underline">contact@oerc.ca</a>.
+                        </p>
+                    )}
                     <p className="text-xs text-brand-300">
-                        You can unsubscribe at any time using the link at the bottom of our emails.
+                        You can unsubscribe at any time using the link at the bottom of our emails. See our{' '}
+                        <Link to="/privacy" className="underline hover:text-white">Privacy Policy</Link>.
                     </p>
                 </div>
             )}
         </div>
       </div>
-      
-      {showPrivacyModal && (
-        <div className="fixed inset-0 z-[60] flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-sm animate-in fade-in duration-200" onClick={() => setShowPrivacyModal(false)}>
-          <div className="bg-white rounded-2xl w-full max-w-4xl max-h-[85vh] shadow-2xl flex flex-col relative overflow-hidden animate-in zoom-in-95 duration-200" onClick={e => e.stopPropagation()}>
-             <div className="p-6 border-b border-slate-100 flex justify-between items-center bg-slate-50 shrink-0">
-                <h2 className="text-2xl font-serif font-bold text-slate-900">Privacy Policy</h2>
-                <button onClick={() => setShowPrivacyModal(false)} className="p-2 hover:bg-slate-200 rounded-full transition-colors">
-                   <X className="h-5 w-5 text-slate-500" />
-                </button>
-             </div>
-             
-             <div className="p-6 md:p-10 overflow-y-auto">
-                <PrivacyPolicyContent />
-             </div>
-
-             <div className="p-6 border-t border-slate-100 bg-slate-50 shrink-0 flex justify-end">
-                <button 
-                  onClick={() => setShowPrivacyModal(false)}
-                  className="bg-brand-600 text-white px-6 py-2 rounded-lg font-medium hover:bg-brand-700 transition-colors"
-                >
-                  Close & Continue Registration
-                </button>
-             </div>
-          </div>
-        </div>
-      )}
     </div>
   );
 };

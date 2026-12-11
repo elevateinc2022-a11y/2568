@@ -4,6 +4,7 @@ import { ChevronRight, ChevronLeft, Play, Pause, User, Calendar, BookOpen, Users
 import { ResearchPaper } from '../types';
 
 import { formatDate } from '../utils/formatDate';
+import { paperImage } from '../utils/paperImage';
 interface HomeProps {
   papers: ResearchPaper[];
   loading: boolean;
@@ -82,15 +83,15 @@ const Home: React.FC<HomeProps> = ({ papers, loading }) => {
                 className="flex items-center gap-2 bg-black/50 hover:bg-black/70 backdrop-blur-sm text-white px-3 py-1.5 rounded-full text-xs font-medium transition-colors"
               >
                 {isPaused ? <Play className="h-3 w-3 fill-current" /> : <Pause className="h-3 w-3 fill-current" />}
-                {isPaused ? "Resume" : "Pause Pan"}
+                {isPaused ? "Resume" : "Pause"}
               </button>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 min-h-[225px]">
               <div className="relative h-64 md:h-auto overflow-hidden">
                 <img 
-                  src={currentPaper.imageUrl || "https://picsum.photos/seed/default/800/400"} 
-                  alt={currentPaper.title} 
+                  src={paperImage(currentPaper)}
+                  alt=""
                   className="absolute inset-0 w-full h-full object-cover transition-transform duration-700 ease-in-out hover:scale-105" 
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent md:bg-none"></div>
@@ -131,7 +132,7 @@ const Home: React.FC<HomeProps> = ({ papers, loading }) => {
                     </button>
 
                     <div className="flex items-center gap-4">
-                        <button onClick={() => { setIsPaused(true); prevSlide(); }} className="p-2 rounded-full hover:bg-slate-100 text-slate-500 hover:text-brand-600 transition-colors">
+                        <button onClick={() => { setIsPaused(true); prevSlide(); }} aria-label="Previous highlight" className="p-2 rounded-full hover:bg-slate-100 text-slate-500 hover:text-brand-600 transition-colors">
                             <ChevronLeft className="h-6 w-6" />
                         </button>
                         
@@ -140,12 +141,14 @@ const Home: React.FC<HomeProps> = ({ papers, loading }) => {
                                 <button 
                                     key={idx}
                                     onClick={() => { setIsPaused(true); setActiveIndex(idx); }}
+                                    aria-label={`Show highlight ${idx + 1} of ${featured.length}`}
+                                    aria-current={idx === activeIndex}
                                     className={`h-2 rounded-full transition-all duration-300 ${idx === activeIndex ? 'w-8 bg-brand-600' : 'w-2 bg-slate-300 hover:bg-brand-400'}`}
                                 />
                             ))}
                         </div>
 
-                        <button onClick={() => { setIsPaused(true); nextSlide(); }} className="p-2 rounded-full hover:bg-slate-100 text-slate-500 hover:text-brand-600 transition-colors">
+                        <button onClick={() => { setIsPaused(true); nextSlide(); }} aria-label="Next highlight" className="p-2 rounded-full hover:bg-slate-100 text-slate-500 hover:text-brand-600 transition-colors">
                             <ChevronRight className="h-6 w-6" />
                         </button>
                     </div>

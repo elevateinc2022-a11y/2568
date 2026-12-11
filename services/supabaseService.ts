@@ -11,7 +11,7 @@ const mapPaper = (item: any): ResearchPaper => ({
   date: item.date,
   abstract: item.abstract,
   tags: item.tags || [],
-  imageUrl: item.image_url,
+  imageUrl: item.image_url || undefined,
   pdfUrl: item.pdf_url,
   videoUrl: item.video_url,
   sourceUrl: item.source_url || undefined,
@@ -439,7 +439,8 @@ export const uploadPaperToLibrary = async (
       .getPublicUrl(pdfName);
 
     // 2. Upload the Image file (if provided)
-    let imageUrl = `https://picsum.photos/seed/${Math.floor(Math.random() * 1000)}/800/600`; // Default
+    // No image uploaded: leave it empty and the site shows the OERC cover (utils/paperImage.ts).
+    let imageUrl: string | null = null;
     
     if (imageFile) {
         const imgExt = imageFile.name.split('.').pop();

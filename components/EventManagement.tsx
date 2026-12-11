@@ -25,7 +25,6 @@ const EventManagement: React.FC<EventManagementProps> = ({ initialEvents }) => {
       setLoading(true);
       const fetchedEvents = await getEvents();
       setEvents(fetchedEvents);
-      console.log("Fetched Events with IDs:", fetchedEvents.map(event => ({ id: event.id, title: event.title, date: formatDate(event.date), location: event.location })));
       setLoading(false);
     };
     loadEvents();

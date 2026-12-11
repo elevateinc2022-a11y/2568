@@ -6,6 +6,7 @@ import { ResearchPaper } from '../types';
 import { usePageMeta, splitAuthors, truncate, SITE_URL } from '../utils/seo';
 import { useHostedPdf } from '../utils/hostedPdf';
 import { getLicense } from '../utils/licenses';
+import { ownImage, paperImage } from '../utils/paperImage';
 
 import { formatDate } from '../utils/formatDate';
 interface ResearchPageProps {
@@ -80,7 +81,7 @@ const ResearchPage: React.FC<ResearchPageProps> = ({ initialPapers, loading }) =
           title: selectedPaper.title,
           description: truncate(selectedPaper.abstract),
           path: `/research/${selectedPaper.id}`,
-          image: selectedPaper.imageUrl,
+          image: ownImage(selectedPaper.imageUrl),
           type: 'article',
           citation: {
             title: selectedPaper.title,
@@ -223,8 +224,8 @@ const ResearchPage: React.FC<ResearchPageProps> = ({ initialPapers, loading }) =
           <div className="bg-white rounded-2xl shadow-xl border border-slate-100 overflow-hidden">
             <div className="h-64 md:h-80 overflow-hidden relative">
               <img
-                src={selectedPaper.imageUrl || "https://picsum.photos/seed/default/1200/400"}
-                alt={selectedPaper.title}
+                src={paperImage(selectedPaper)}
+                alt=""
                 className="w-full h-full object-cover"
               />
               <div className="absolute inset-0 bg-gradient-to-t from-black/70 to-transparent"></div>
