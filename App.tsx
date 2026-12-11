@@ -11,6 +11,7 @@ import MembershipPage from './components/MembershipPage';
 import Contact from './components/Contact';
 import PrivacyPolicyPage from './components/PrivacyPolicyPage';
 import FAQPage from './components/FAQPage';
+import UnsubscribePage from './components/UnsubscribePage';
 
 import { getPapers, signOut, getCurrentUser } from './services/supabaseService';
 import { supabase } from './supabaseClient';
@@ -71,7 +72,7 @@ const App: React.FC = () => {
       <main className="flex-grow">
         <Routes>
           <Route path="/admin" element={<DashboardPage papers={papers} setPapers={setPapers} currentUser={currentUser} setCurrentUser={setCurrentUser} onSignOut={handleLogout} />} />
-          <Route path="/" element={<Home papers={papers} />} />
+          <Route path="/" element={<Home papers={papers} loading={papersLoading} />} />
           <Route path="/about" element={<About />} />
           <Route path="/research" element={<ResearchPage initialPapers={papers} loading={papersLoading} />} />
           <Route path="/research/:paperId" element={<ResearchPage initialPapers={papers} loading={papersLoading} />} />
@@ -80,6 +81,7 @@ const App: React.FC = () => {
           <Route path="/contact" element={<Contact />} />
           <Route path="/privacy" element={<PrivacyPolicyPage />} />
           <Route path="/faq" element={<FAQPage />} />
+          <Route path="/unsubscribe" element={<UnsubscribePage />} />
         </Routes>
       </main>
       {!isAdminPage && <Footer />}

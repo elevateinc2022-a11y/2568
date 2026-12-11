@@ -29,7 +29,7 @@ const Footer: React.FC<FooterProps> = () => {
           <div>
             <h3 className="text-xl font-serif font-bold mb-4">OERC</h3>
             <p className="text-brand-100 text-sm leading-relaxed">
-              Dedicated to advancing educational practices in Ontario through rigorous research, collaboration, and data-driven insights.
+              Dedicated to advancing education in Ontario and around the world through rigorous research, collaboration, and data.
             </p>
           </div>
           <div>

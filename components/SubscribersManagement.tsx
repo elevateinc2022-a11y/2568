@@ -1,11 +1,12 @@
 import React, { useState, useEffect } from 'react';
 import { supabase } from '../supabaseClient';
-import { Loader2, Trash2, Mail, Users } from 'lucide-react';
+import { Loader2, Trash2, Mail, Users, UserMinus } from 'lucide-react';
 
 interface Subscriber {
   id: string;
   email: string;
   created_at: string;
+  unsubscribed_at?: string | null;
 }
 
 const SubscribersManagement: React.FC = () => {
@@ -16,7 +17,7 @@ const SubscribersManagement: React.FC = () => {
   const [htmlContent, setHtmlContent] = useState('');
   const [isSending, setIsSending] = useState(false);
   const [sendError, setSendError] = useState<string | null>(null);
-  const [sendSuccess, setSendSuccess] = useState(false);
+  const [sendSuccess, setSendSuccess] = useState('');
 
   useEffect(() => {
     fetchSubscribers();
@@ -68,7 +69,7 @@ const SubscribersManagement: React.FC = () => {
 
     setIsSending(true);
     setSendError(null);
-    setSendSuccess(false);
+    setSendSuccess('');
 
     try {
       const { data, error: funcError } = await supabase.functions.invoke('send-bulk-email', {
@@ -82,10 +83,10 @@ const SubscribersManagement: React.FC = () => {
         throw new Error(data.error);
       }
 
-      setSendSuccess(true);
+      setSendSuccess(data?.message || 'Newsletter sent successfully!');
       setSubject('');
       setHtmlContent('');
-      setTimeout(() => setSendSuccess(false), 5000); // Hide success after 5 seconds
+      setTimeout(() => setSendSuccess(''), 8000); // Hide success after 8 seconds
 
     } catch (err: any) {
       console.error('Error sending newsletter:', err);
@@ -116,14 +117,20 @@ const SubscribersManagement: React.FC = () => {
     );
   }
 
+  const activeSubscribers = subscribers.filter(sub => !sub.unsubscribed_at);
+  // Most recent unsubscribe first.
+  const unsubscribed = subscribers
+    .filter(sub => sub.unsubscribed_at)
+    .sort((a, b) => b.unsubscribed_at!.localeCompare(a.unsubscribed_at!));
+
   return (
     <div className="space-y-8">
       <h2 className="text-2xl font-bold text-slate-900 mb-4 flex items-center">
         <Users className="h-6 w-6 mr-3 text-brand-600" />
-        Newsletter Subscribers ({subscribers.length})
+        Newsletter Subscribers ({activeSubscribers.length})
       </h2>
 
-      {subscribers.length === 0 ? (
+      {activeSubscribers.length === 0 ? (
         <div className="text-center p-8 bg-slate-50 rounded-lg">
           <p className="text-slate-600 italic">No subscribers found yet.</p>
         </div>
@@ -144,7 +151,7 @@ const SubscribersManagement: React.FC = () => {
               </tr>
             </thead>
             <tbody className="bg-white divide-y divide-slate-200">
-              {subscribers.map((subscriber) => (
+              {activeSubscribers.map((subscriber) => (
                 <tr key={subscriber.id}>
                   <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-slate-900">
                     {subscriber.email}
@@ -167,13 +174,71 @@ const SubscribersManagement: React.FC = () => {
         </div>
       )}
 
+      {/* People who used the unsubscribe link. They no longer receive newsletters. */}
+      <div>
+        <h2 className="text-2xl font-bold text-slate-900 mb-4 flex items-center">
+          <UserMinus className="h-6 w-6 mr-3 text-slate-500" />
+          Unsubscribed ({unsubscribed.length})
+        </h2>
+        {unsubscribed.length === 0 ? (
+          <div className="text-center p-8 bg-slate-50 rounded-lg">
+            <p className="text-slate-600 italic">Nobody has unsubscribed.</p>
+          </div>
+        ) : (
+          <div className="bg-white rounded-lg shadow-sm border border-slate-100 overflow-hidden">
+            <table className="min-w-full divide-y divide-slate-200">
+              <thead className="bg-slate-50">
+                <tr>
+                  <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-slate-500 uppercase tracking-wider">
+                    Email
+                  </th>
+                  <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-slate-500 uppercase tracking-wider">
+                    Subscribed On
+                  </th>
+                  <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-slate-500 uppercase tracking-wider">
+                    Unsubscribed On
+                  </th>
+                  <th scope="col" className="relative px-6 py-3">
+                    <span className="sr-only">Remove</span>
+                  </th>
+                </tr>
+              </thead>
+              <tbody className="bg-white divide-y divide-slate-200">
+                {unsubscribed.map((subscriber) => (
+                  <tr key={subscriber.id}>
+                    <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-slate-500">
+                      {subscriber.email}
+                    </td>
+                    <td className="px-6 py-4 whitespace-nowrap text-sm text-slate-500">
+                      {new Date(subscriber.created_at).toLocaleDateString()}
+                    </td>
+                    <td className="px-6 py-4 whitespace-nowrap text-sm text-slate-500">
+                      {new Date(subscriber.unsubscribed_at!).toLocaleDateString()}
+                    </td>
+                    <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
+                      <button
+                        onClick={() => removeSubscriber(subscriber.id)}
+                        aria-label={`Delete ${subscriber.email} from the list`}
+                        className="text-red-600 hover:text-red-900"
+                      >
+                        <Trash2 className="h-5 w-5" />
+                      </button>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </div>
+
       {/* Newsletter Send Section */}
       <div className="mt-12 p-6 bg-brand-50 border border-brand-200 rounded-lg">
         <h3 className="text-xl font-bold text-brand-900 mb-4 flex items-center">
           <Mail className="h-5 w-5 mr-2 text-brand-700" /> Send Newsletter/Update
         </h3>
         <p className="text-brand-800 text-sm mb-4">
-          Compose and send an email to all current newsletter subscribers.
+          Each subscriber gets their own copy, with OERC's contact details and an unsubscribe link added at the bottom automatically. People who have unsubscribed are skipped.
         </p>
         <form onSubmit={handleSendNewsletter} className="space-y-4">
           <div>
@@ -207,7 +272,7 @@ const SubscribersManagement: React.FC = () => {
           )}
           {sendSuccess && (
             <div className="text-green-700 bg-green-100 border border-green-200 p-3 rounded-md text-sm">
-              Newsletter sent successfully!
+              {sendSuccess}
             </div>
           )}
           <button

@@ -1,5 +1,6 @@
 import { serve } from "https://deno.land/std@0.177.0/http/server.ts";
 import { Resend } from "npm:resend";
+import { emailFooter, unsubscribeUrl } from "../_shared/emailFooter.ts";
 
 const RESEND_API_KEY = Deno.env.get("RESEND_API_KEY");
 const ADMIN_EMAIL = Deno.env.get("ADMIN_EMAIL"); // Re-added ADMIN_EMAIL constant
@@ -48,6 +49,8 @@ serve(async (req) => {
 
     // Extract email from the new record in the 'newsletter_subscribers' table.
     const userEmail = record?.record?.email;
+    // Present once supabase_unsubscribe.sql has been run.
+    const unsubscribeToken: string | undefined = record?.record?.unsubscribe_token;
 
     if (typeof userEmail !== "string" || !/^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/.test(userEmail)) {
       console.warn("Webhook received without an email in the record.", { record });
@@ -67,12 +70,13 @@ serve(async (req) => {
       from: "OERC Newsletter <info@oerc.ca>", // Updated from address
       to: [userEmail],
       subject: "🎉 Welcome to the OERC Newsletter!",
+      headers: unsubscribeToken ? { "List-Unsubscribe": `<${unsubscribeUrl(unsubscribeToken)}>` } : undefined,
       html: `
   
   <h1>Welcome to the Ontario Educational Research Consortium (OERC) Newsletter</h1>
   <p>Thank you for subscribing and for your interest in advancing educational research.</p>
   <p>You will now receive updates on research initiatives, publications, events, and opportunities to engage with our work.</p>
-  <p>If you wish to unsubscribe at any time or have questions, please contact us at 
+  <p>You can unsubscribe at any time using the link at the bottom of any of our emails. If you have questions, please contact us at 
     <a href="mailto:contact@oerc.ca">contact@oerc.ca</a>.
   </p>
   <p>Warm regards,<br>The OERC Team</p>
@@ -80,7 +84,7 @@ serve(async (req) => {
   <img src="https://drive.google.com/uc?export=view&id=10MGE-Cx0lNcBIrcizMqVYN6OEIw3kvZf" 
        alt="OERC Logo" width="100" 
        style="display:block; margin:20px auto 0 auto;">
-`,
+${emailFooter(unsubscribeToken)}`,
 
     });
 

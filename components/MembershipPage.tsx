@@ -12,9 +12,15 @@ const MembershipPage: React.FC = () => {
     e.preventDefault();
     if (!newsletterEmail) return;
 
-    const { error } = await supabase
+    let { error } = await supabase
       .from('newsletter_subscribers')
       .insert({ email: newsletterEmail });
+
+    // Already on the list (error 23505 = duplicate email). If they had unsubscribed,
+    // this makes them active again; if they are still subscribed it changes nothing.
+    if (error?.code === '23505') {
+      ({ error } = await supabase.rpc('resubscribe_newsletter', { p_email: newsletterEmail }));
+    }
 
     if (error) {
       alert('Subscription failed');
@@ -33,14 +39,14 @@ const MembershipPage: React.FC = () => {
         <div className="text-center mb-16">
           <h1 className="text-4xl font-serif font-bold text-slate-900 mb-4">Get Involved</h1>
           <p className="text-xl text-slate-600 max-w-2xl mx-auto">
-            Become part of a community working to improve education in Ontario.
+            Become part of a community working to improve education in Ontario and around the world.
           </p>
         </div>
 
         <div className="max-w-4xl mx-auto">
             <div className="bg-white rounded-2xl shadow-sm border border-slate-100 p-8 md:p-12 mb-12">
                 <p className="text-lg text-slate-700 leading-relaxed">
-                    Join a dynamic community committed to advancing educational practice across Ontario. By subscribing to our mailing list, you will gain timely updates on research findings, access to curated resources and data, and opportunities to participate in conferences, workshops, and professional gatherings. Our network fosters collaboration among educators, researchers, and stakeholders, supporting knowledge sharing and informed decision-making to strengthen teaching and learning. Stay connected and engaged with initiatives that aim to improve learning outcomes and educational equity for all.
+                    Join a dynamic community committed to advancing educational practice in Ontario and around the world. By subscribing to our mailing list, you will gain timely updates on research findings, access to curated resources and data, and opportunities to participate in conferences, workshops, and professional gatherings. Our network fosters collaboration among educators, researchers, and stakeholders, supporting knowledge sharing and informed decision-making to strengthen teaching and learning. Stay connected and engaged with initiatives that aim to improve learning outcomes and educational equity for all.
                 </p>
             </div>
         </div>
@@ -76,7 +82,7 @@ const MembershipPage: React.FC = () => {
                         </button>
                     </form>
                     <p className="text-xs text-brand-300">
-                        To cancel subscription please contact us at contact@oerc.ca
+                        You can unsubscribe at any time using the link at the bottom of our emails.
                     </p>
                 </div>
             )}

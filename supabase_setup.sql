@@ -97,7 +97,10 @@ create policy "Admins can delete global_conferences"
 create table newsletter_subscribers (
   id uuid default gen_random_uuid() primary key,
   created_at timestamp with time zone default timezone('utc'::text, now()) not null,
-  email text not null unique
+  email text not null unique,
+  -- Unsubscribe support; the functions that use these are in supabase_unsubscribe.sql (run it too).
+  unsubscribed_at timestamp with time zone,
+  unsubscribe_token uuid not null default gen_random_uuid() unique
 );
 
 -- Enable Row Level Security (RLS) for newsletter_subscribers

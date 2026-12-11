@@ -93,6 +93,14 @@ for (const [urlPath, meta] of Object.entries(pages)) {
   sitemap.push({ loc: pageUrl(urlPath) });
 }
 
+// The page behind the unsubscribe link in newsletter emails. Not in the sitemap.
+writePage('/unsubscribe', renderPage({
+  title: 'Unsubscribe',
+  description: 'Unsubscribe from the OERC newsletter.',
+  urlPath: '/unsubscribe',
+  extraHead: '\n    <meta name="robots" content="noindex" />',
+}));
+
 // Unknown URLs (e.g. a paper added after the last build) still load the app.
 fs.writeFileSync(path.join(dist, '404.html'), template);
 
@@ -110,6 +118,9 @@ const slugify = (t) => {
   return s || 'paper';
 };
 let pdfCount = 0;
+// id -> { src, url }: lets the app's "Read Full Text" button use the oerc.ca copy
+// (utils/hostedPdf.ts). src is checked so a replaced PDF falls back to Supabase.
+const pdfLinks = {};
 const hostPdf = async (p, urlPath) => {
   if (!p.pdf_url) return null;
   try {
@@ -128,6 +139,7 @@ const hostPdf = async (p, urlPath) => {
     fs.mkdirSync(path.join(dist, urlPath), { recursive: true });
     fs.copyFileSync(cacheFile, path.join(dist, urlPath, fileName));
     pdfCount++;
+    pdfLinks[p.id] = { src: p.pdf_url, url: `${urlPath}/${fileName}` };
     return `${SITE_URL}${urlPath}/${fileName}`;
   } catch (err) {
     console.warn(`prerender: could not copy PDF for "${p.title}", keeping the Supabase link.`, err.message || err);
@@ -199,5 +211,6 @@ ${sitemap.map((u) => `  <url><loc>${esc(u.loc)}</loc>${u.lastmod ? `<lastmod>${e
 </urlset>
 `;
 fs.writeFileSync(path.join(dist, 'sitemap.xml'), xml);
+fs.writeFileSync(path.join(dist, 'pdf-links.json'), JSON.stringify(pdfLinks));
 
 console.log(`prerender: ${Object.keys(pages).length} pages + ${papers.length} papers (${pdfCount} PDFs self-hosted), sitemap.xml with ${sitemap.length} URLs.`);

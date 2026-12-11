@@ -3,7 +3,8 @@ import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import { ArrowLeft, User, Calendar, Search, Loader2, SlidersHorizontal, X, ChevronDown, ChevronUp, ExternalLink, Scale } from 'lucide-react';
 import ResearchCard from './ResearchCard';
 import { ResearchPaper } from '../types';
-import { usePageMeta, splitAuthors, truncate } from '../utils/seo';
+import { usePageMeta, splitAuthors, truncate, SITE_URL } from '../utils/seo';
+import { useHostedPdf } from '../utils/hostedPdf';
 import { getLicense } from '../utils/licenses';
 
 import { formatDate } from '../utils/formatDate';
@@ -52,10 +53,12 @@ const ResearchPage: React.FC<ResearchPageProps> = ({ initialPapers, loading }) =
   const { paperId: selectedPaperId } = useParams<{ paperId: string }>();
   const navigate = useNavigate();
   const location = useLocation();
-  const onSelectPaper = (id: string) => navigate(`/research/${id}`);
-  // Go back to the list the visitor came from (keeping their filters); if they
-  // arrived directly from a shared link, go to the library instead.
-  const onClearSelectedPaper = () => (location.key !== 'default' ? navigate(-1) : navigate('/research'));
+  // Papers opened from the library are marked so "Back to Research Library" can
+  // return to that list with the visitor's filters. From anywhere else (home page,
+  // shared link, Google) the button opens the library itself.
+  const onSelectPaper = (id: string) => navigate(`/research/${id}`, { state: { fromLibrary: true } });
+  const cameFromLibrary = (location.state as { fromLibrary?: boolean } | null)?.fromLibrary === true;
+  const onClearSelectedPaper = () => (cameFromLibrary ? navigate(-1) : navigate('/research'));
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedTags, setSelectedTags] = useState<string[]>([]);
   const [selectedYear, setSelectedYear] = useState('');
@@ -66,6 +69,9 @@ const ResearchPage: React.FC<ResearchPageProps> = ({ initialPapers, loading }) =
   const [filtersOpen, setFiltersOpen] = useState(false);
 
   const selectedPaper = selectedPaperId ? initialPapers.find(p => p.id === selectedPaperId) : null;
+
+  // The oerc.ca copy of the PDF when this deploy has one, else the Supabase link.
+  const pdfLink = useHostedPdf(selectedPaper);
 
   // Paper pages get their own title, link preview and Google Scholar tags.
   usePageMeta(
@@ -80,7 +86,7 @@ const ResearchPage: React.FC<ResearchPageProps> = ({ initialPapers, loading }) =
             title: selectedPaper.title,
             authors: splitAuthors(selectedPaper.author),
             date: selectedPaper.date,
-            pdfUrl: selectedPaper.pdfUrl,
+            pdfUrl: pdfLink?.startsWith('/') ? `${SITE_URL}${pdfLink}` : pdfLink,
           },
         }
       : null
@@ -255,7 +261,7 @@ const ResearchPage: React.FC<ResearchPageProps> = ({ initialPapers, loading }) =
                   <div className="bg-slate-50 p-6 rounded-xl border border-slate-200">
                      <h3 className="font-bold text-slate-900 mb-4">Actions</h3>
                      <a
-                       href={selectedPaper.pdfUrl || "#"}
+                       href={pdfLink || "#"}
                        target="_blank"
                        rel="noopener noreferrer"
                        className="w-full flex items-center justify-center bg-brand-600 text-white px-6 py-3 rounded-lg font-bold hover:bg-brand-700 transition-colors shadow-sm mb-3"

@@ -6,7 +6,7 @@ const About: React.FC = () => (
       <h1 className="text-4xl font-serif font-bold text-slate-900 mb-8 text-center">About OERC</h1>
       <div className="bg-white rounded-2xl shadow-sm p-8 md:p-12 mb-12">
         <p className="text-lg text-slate-700 leading-relaxed mb-6">
-          The Ontario Educational Research Consortium (OERC) is dedicated to enhancing the quality of education by aggregating and synthesizing diverse research from a wide array of sources. We serve as a collaborative hub that brings together rigorous evidence from universities, policy institutes, and school boards to ensure that educational standards in Ontario are grounded in the best available global and local insights.
+          The Ontario Educational Research Consortium (OERC) is dedicated to enhancing the quality of education by aggregating and synthesizing diverse research from a wide array of sources. We serve as a collaborative hub that brings together rigorous evidence from universities, policy institutes, and school boards to ensure that educational practice in Ontario and around the world is grounded in the best available global and local insights.
         </p>
         <p className="text-lg text-slate-700 leading-relaxed">
           Our mission is to translate this wealth of information into actionable improvements for the classroom. By integrating varied research perspectives, we empower educators and stakeholders with the comprehensive knowledge necessary to foster excellence, equity, and innovation in student learning.

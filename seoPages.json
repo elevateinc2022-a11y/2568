@@ -1,11 +1,11 @@
 {
   "/": {
     "title": "Ontario Educational Research Consortium (OERC)",
-    "description": "The Ontario Educational Research Consortium connects educators, researchers and policymakers through open research, events and collaboration to improve learning across Ontario."
+    "description": "The Ontario Educational Research Consortium connects educators, researchers and policymakers through open research, events and collaboration to improve learning in Ontario and around the world."
   },
   "/about": {
     "title": "About OERC",
-    "description": "Learn about the Ontario Educational Research Consortium: our mission, our team, and how we support evidence-based teaching and learning in Ontario."
+    "description": "Learn about the Ontario Educational Research Consortium: our mission, our team, and how we support evidence-based teaching and learning in Ontario and around the world."
   },
   "/research": {
     "title": "Research Library",
@@ -17,7 +17,7 @@
   },
   "/membership": {
     "title": "Get Involved",
-    "description": "Join the OERC community. Subscribe for updates on new research, resources, conferences and workshops for Ontario educators and researchers."
+    "description": "Join the OERC community. Subscribe for updates on new research, resources, conferences and workshops for educators and researchers in Ontario and around the world."
   },
   "/contact": {
     "title": "Contact OERC",

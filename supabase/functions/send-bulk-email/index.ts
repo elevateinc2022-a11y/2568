@@ -1,6 +1,7 @@
 import { serve } from "https://deno.land/std@0.177.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.42.0";
 import { Resend } from "npm:resend";
+import { emailFooter, unsubscribeUrl } from "../_shared/emailFooter.ts";
 
 const RESEND_API_KEY = Deno.env.get("RESEND_API_KEY");
 
@@ -68,10 +69,6 @@ serve(async (req) => {
       });
     }
 
-    // Check if the authenticated user is an admin (e.g., by checking their email or a custom claim)
-    // For this example, we'll assume any authenticated user can send newsletters.
-    // In a real application, you'd add more robust role-based access control.
-
     const { subject, htmlContent } = await req.json();
 
     if (!subject || !htmlContent) {
@@ -81,10 +78,11 @@ serve(async (req) => {
       });
     }
 
-    // Fetch all newsletter subscribers
+    // Fetch everyone who is still subscribed (unsubscribed people are skipped).
     const { data: subscribers, error: fetchError } = await supabaseClient
       .from('newsletter_subscribers')
-      .select('email');
+      .select('email, unsubscribe_token')
+      .is('unsubscribed_at', null);
 
     if (fetchError) {
       console.error("Error fetching subscribers for bulk email:", fetchError);
@@ -102,25 +100,46 @@ serve(async (req) => {
     }
 
     const resend = new Resend(RESEND_API_KEY);
-    const recipientEmails = subscribers.map(s => s.email);
 
-    // Send the bulk email
-    const { data, error } = await resend.emails.send({
-      from: "OERC Newsletter <info@oerc.ca>", // Consistent sender
-      to: recipientEmails,
-      subject: subject,
-      html: htmlContent,
-    });
+    // One separate email per subscriber, so nobody sees anyone else's address and
+    // each email carries that person's own unsubscribe link. Resend accepts up to
+    // 100 emails per batch call.
+    const BATCH_SIZE = 100;
+    let sent = 0;
+    let failed = 0;
+    let lastError = "";
+    for (let i = 0; i < subscribers.length; i += BATCH_SIZE) {
+      if (i > 0) await new Promise((resolve) => setTimeout(resolve, 600)); // stay under Resend's rate limit
+      const chunk = subscribers.slice(i, i + BATCH_SIZE);
+      const { error } = await resend.batch.send(
+        chunk.map((s) => ({
+          from: "OERC Newsletter <info@oerc.ca>", // Consistent sender
+          to: [s.email],
+          subject: subject,
+          html: htmlContent + emailFooter(s.unsubscribe_token),
+          headers: { "List-Unsubscribe": `<${unsubscribeUrl(s.unsubscribe_token)}>` },
+        }))
+      );
+      if (error) {
+        console.error("Error sending newsletter batch via Resend:", error);
+        failed += chunk.length;
+        lastError = error.message ?? String(error);
+      } else {
+        sent += chunk.length;
+      }
+    }
 
-    if (error) {
-      console.error("Error sending bulk email via Resend:", error);
-      return new Response(JSON.stringify({ error: "Failed to send bulk email." }), {
+    if (sent === 0) {
+      return new Response(JSON.stringify({ error: `Failed to send newsletter: ${lastError}` }), {
         status: 500,
         headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
     }
 
-    return new Response(JSON.stringify({ message: "Bulk email sent successfully", data }), {
+    const message = failed > 0
+      ? `Newsletter sent to ${sent} subscribers, but ${failed} could not be sent (${lastError}).`
+      : `Newsletter sent to ${sent} ${sent === 1 ? "subscriber" : "subscribers"}.`;
+    return new Response(JSON.stringify({ message, sent, failed }), {
       status: 200,
       headers: { ...corsHeaders, "Content-Type": "application/json" },
     });

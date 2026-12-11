@@ -6,9 +6,10 @@ import { ResearchPaper } from '../types';
 import { formatDate } from '../utils/formatDate';
 interface HomeProps {
   papers: ResearchPaper[];
+  loading: boolean;
 }
 
-const Home: React.FC<HomeProps> = ({ papers }) => {
+const Home: React.FC<HomeProps> = ({ papers, loading }) => {
   const navigate = useNavigate();
   const [activeIndex, setActiveIndex] = useState(0);
   const [isPaused, setIsPaused] = useState(false);
@@ -27,13 +28,6 @@ const Home: React.FC<HomeProps> = ({ papers }) => {
   const nextSlide = () => setActiveIndex((prev) => (prev + 1) % featured.length);
   const prevSlide = () => setActiveIndex((prev) => (prev - 1 + featured.length) % featured.length);
 
-  if (featured.length === 0) return (
-    <div className="py-20 text-center">
-      <Loader2 className="h-8 w-8 animate-spin mx-auto text-brand-600" />
-      <p className="text-slate-500 mt-2">Loading research...</p>
-    </div>
-  );
-
   const currentPaper = featured[activeIndex];
 
   return (
@@ -41,7 +35,7 @@ const Home: React.FC<HomeProps> = ({ papers }) => {
       {/* Hero Section */}
       <header className="relative bg-slate-900 overflow-hidden">
         <div className="absolute inset-0 opacity-40">
-            <img src={import.meta.env.BASE_URL + 'images/background.png'} alt="Background" className="w-full h-full object-cover" />
+            <img src={import.meta.env.BASE_URL + 'images/background.jpg'} alt="" className="w-full h-full object-cover" />
         </div>
         <div className="absolute inset-0 bg-gradient-to-r from-slate-900 via-slate-900/90 to-transparent"></div>
         <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-24 lg:py-32">
@@ -50,7 +44,7 @@ const Home: React.FC<HomeProps> = ({ papers }) => {
               Advancing Education Through <span className="text-brand-400">Evidence and Innovation</span>
             </h1>
             <p className="text-xl text-slate-300 mb-8 leading-relaxed max-w-2xl">
-              Dedicated to advancing educational practices in Ontario through rigorous research, collaboration, and data-driven insights.
+              Dedicated to advancing education in Ontario and around the world through rigorous research, collaboration, and data.
             </p>
             <div className="flex flex-col sm:flex-row gap-4">
               <button onClick={() => navigate('/research')} className="px-8 py-4 bg-brand-600 hover:bg-brand-500 text-white font-semibold rounded-lg shadow-lg hover:shadow-brand-500/30 transition-all duration-300 flex items-center justify-center">
@@ -64,7 +58,16 @@ const Home: React.FC<HomeProps> = ({ papers }) => {
         </div>
       </header>
 
-      {/* Research Carousel Section */}
+      {/* Research Carousel Section. The rest of the page never waits for it: while
+          papers load it shows a spinner, and if none could be loaded it is left out. */}
+      {featured.length === 0 ? (
+        loading && (
+          <section className="py-16 bg-slate-50 border-b border-slate-200 text-center">
+            <Loader2 className="h-8 w-8 animate-spin mx-auto text-brand-600" />
+            <p className="text-slate-500 mt-2">Loading research...</p>
+          </section>
+        )
+      ) : (
       <section className="py-16 bg-slate-50 border-b border-slate-200">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-10">
@@ -152,6 +155,7 @@ const Home: React.FC<HomeProps> = ({ papers }) => {
           </div>
         </div>
       </section>
+      )}
 
       {/* Focus Areas */}
       <section className="py-20 bg-white">
