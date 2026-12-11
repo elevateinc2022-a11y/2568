@@ -11,6 +11,7 @@ export interface ResearchPaper {
   videoUrl?: string;
   sourceUrl?: string; // where the paper was originally published
   license?: string;   // e.g. "CC BY 4.0" (see utils/licenses.ts)
+  sourceJournal?: string; // journal/publisher it first appeared in, for reprint credit
 }
 
 

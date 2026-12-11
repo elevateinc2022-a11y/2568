@@ -24,6 +24,7 @@ const PaperManagement: React.FC<PaperManagementProps> = ({ papers, setPapers }) 
   const [newImage, setNewImage] = useState<File | null>(null);
   const [newSourceUrl, setNewSourceUrl] = useState('');
   const [newLicense, setNewLicense] = useState('');
+  const [newSourceJournal, setNewSourceJournal] = useState('');
   const [uploading, setUploading] = useState(false);
 
   const resetForm = () => {
@@ -36,6 +37,7 @@ const PaperManagement: React.FC<PaperManagementProps> = ({ papers, setPapers }) 
     setNewImage(null);
     setNewSourceUrl('');
     setNewLicense('');
+    setNewSourceJournal('');
   };
 
   const handleUpload = async (e: React.FormEvent) => {
@@ -54,6 +56,7 @@ const PaperManagement: React.FC<PaperManagementProps> = ({ papers, setPapers }) 
     const uploadedPaper = await uploadPaperToLibrary(newTitle, newAuthor, newAbstract, newFile, newImage, tagsArray, finalDate, {
       sourceUrl: newSourceUrl.trim(),
       license: newLicense,
+      sourceJournal: newSourceJournal.trim(),
     });
 
     if (uploadedPaper) {
@@ -87,6 +90,7 @@ const PaperManagement: React.FC<PaperManagementProps> = ({ papers, setPapers }) 
     setNewDate(new Date(paper.date).toISOString().split('T')[0]);
     setNewSourceUrl(paper.sourceUrl || '');
     setNewLicense(paper.license || '');
+    setNewSourceJournal(paper.sourceJournal || '');
     // Files cannot be pre-filled, user will need to re-upload if needed
     setNewFile(null); 
     setNewImage(null);
@@ -113,6 +117,7 @@ const PaperManagement: React.FC<PaperManagementProps> = ({ papers, setPapers }) 
         imageUrl: editingPaper.imageUrl, // Keep existing if not new file
         sourceUrl: newSourceUrl.trim(),
         license: newLicense,
+        sourceJournal: newSourceJournal.trim(),
       },
       newFile,
       newImage
@@ -273,6 +278,17 @@ const PaperManagement: React.FC<PaperManagementProps> = ({ papers, setPapers }) 
                    {LICENSE_OPTIONS.find(l => l.value === newLicense)?.hint || 'Check the paper for its license before publishing.'}
                  </p>
               </div>
+            </div>
+
+            <div>
+               <label className="block text-sm font-bold text-slate-700 mb-2">Originally Published In (Optional)</label>
+               <input
+                 value={newSourceJournal}
+                 onChange={e => setNewSourceJournal(e.target.value)}
+                 placeholder="e.g. British Journal of Educational Technology, 50(2), 861–875. © The Authors."
+                 className="w-full px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-brand-500 outline-none"
+               />
+               <p className="text-xs text-slate-500 mt-1">Fill this in only when reposting a paper first published elsewhere. Leave it empty for OERC's own papers. Use the original publication date above.</p>
             </div>
 
             <button 

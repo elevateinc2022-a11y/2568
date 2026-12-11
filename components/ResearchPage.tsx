@@ -3,7 +3,7 @@ import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import { ArrowLeft, User, Calendar, Search, Loader2, SlidersHorizontal, X, ChevronDown, ChevronUp, ExternalLink, Scale } from 'lucide-react';
 import ResearchCard from './ResearchCard';
 import { ResearchPaper } from '../types';
-import { usePageMeta, splitAuthors, truncate, SITE_URL } from '../utils/seo';
+import { usePageMeta, splitAuthors, truncate, SITE_URL, doiFromUrl } from '../utils/seo';
 import { useHostedPdf } from '../utils/hostedPdf';
 import { getLicense } from '../utils/licenses';
 import { ownImage, paperImage } from '../utils/paperImage';
@@ -88,6 +88,7 @@ const ResearchPage: React.FC<ResearchPageProps> = ({ initialPapers, loading }) =
             authors: splitAuthors(selectedPaper.author),
             date: selectedPaper.date,
             pdfUrl: pdfLink?.startsWith('/') ? `${SITE_URL}${pdfLink}` : pdfLink,
+            doi: doiFromUrl(selectedPaper.sourceUrl),
           },
         }
       : null
@@ -249,6 +250,17 @@ const ResearchPage: React.FC<ResearchPageProps> = ({ initialPapers, loading }) =
                       <Calendar className="h-4 w-4 mr-2" />
                       <span>{formatDate(selectedPaper.date)}</span>
                   </div>
+
+                  {selectedPaper.sourceJournal && (
+                    <div className="bg-brand-50 border border-brand-100 rounded-lg p-4 text-sm text-slate-700 leading-relaxed">
+                      <span className="font-bold text-slate-900">Reprint. </span>
+                      Originally published in {selectedPaper.sourceJournal.replace(/\.\s*$/, '')}.
+                      {selectedPaper.sourceUrl && (
+                        <> <a href={selectedPaper.sourceUrl} target="_blank" rel="noopener noreferrer" className="text-brand-600 hover:underline break-all">{selectedPaper.sourceUrl}</a>.</>
+                      )}
+                      {license && <> Reproduced here under {license.label}; no changes were made.</>}
+                    </div>
+                  )}
 
                   <div>
                      <h3 className="text-xl font-bold text-slate-900 mb-4">Abstract</h3>

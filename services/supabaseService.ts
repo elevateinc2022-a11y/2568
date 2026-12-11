@@ -16,6 +16,7 @@ const mapPaper = (item: any): ResearchPaper => ({
   videoUrl: item.video_url,
   sourceUrl: item.source_url || undefined,
   license: item.license || undefined,
+  sourceJournal: item.source_journal || undefined,
 });
 
 export const getPapers = async (): Promise<ResearchPaper[]> => {
@@ -214,7 +215,8 @@ export const updatePaper = async (
         pdf_url: pdfUrl,
         video_url: paperUpdates.videoUrl,
         source_url: paperUpdates.sourceUrl || null,
-        license: paperUpdates.license || null
+        license: paperUpdates.license || null,
+        source_journal: paperUpdates.sourceJournal || null
       })
       .eq('id', id)
 
@@ -421,7 +423,7 @@ export const uploadPaperToLibrary = async (
   imageFile: File | null,
   tags: string[],
   date?: string,
-  extra?: { sourceUrl?: string; license?: string }
+  extra?: { sourceUrl?: string; license?: string; sourceJournal?: string }
 ): Promise<ResearchPaper | null> => {
   try {
     // 1. Upload the PDF file
@@ -473,6 +475,7 @@ export const uploadPaperToLibrary = async (
           pdf_url: pdfUrl,
           source_url: extra?.sourceUrl || null,
           license: extra?.license || null,
+          source_journal: extra?.sourceJournal || null,
         },
       ])
       .select()

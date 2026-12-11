@@ -18,8 +18,15 @@ export interface PageMeta {
     authors: string[];
     date: string; // YYYY-MM-DD
     pdfUrl?: string;
+    doi?: string; // set for reprints so Google Scholar links this copy to the original
   };
 }
+
+// "https://doi.org/10.1111/bjet.12608" -> "10.1111/bjet.12608"
+export const doiFromUrl = (url?: string) => {
+  const m = (url || '').match(/^https?:\/\/(?:dx\.)?doi\.org\/(10\.\S+)$/i);
+  return m ? decodeURIComponent(m[1]) : undefined;
+};
 
 export const fullTitle = (title: string) => (title === SITE_NAME ? title : `${title} | ${SHORT_NAME}`);
 
@@ -98,6 +105,7 @@ export const usePageMeta = (meta: PageMeta | null) => {
       add('citation_publication_date', meta.citation.date.replace(/-/g, '/'));
       add('citation_abstract_html_url', url);
       if (pdfUrl) add('citation_pdf_url', pdfUrl);
+      if (meta.citation.doi) add('citation_doi', meta.citation.doi);
     }
     return removeCitationTags;
     // eslint-disable-next-line react-hooks/exhaustive-deps

@@ -35,6 +35,7 @@ The SQL files are run by hand in the Supabase dashboard (SQL Editor):
 | `supabase_setup.sql` | Creates the tables and access rules for a new project |
 | `supabase_security_fix.sql` | Restricts all changes to the admins listed in `admin_users` |
 | `supabase_add_source_license.sql` | Adds the source link and license fields to papers |
+| `supabase_add_source_journal.sql` | Adds the "Originally published in" field for reposted papers |
 | `supabase_unsubscribe.sql` | Adds newsletter unsubscribe links |
 
 ## Email functions

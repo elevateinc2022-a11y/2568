@@ -170,12 +170,14 @@ for (const p of papers) {
   const urlPath = `/research/${p.id}`;
   const authors = splitAuthors(p.author);
   const pdfUrl = (await hostPdf(p, urlPath)) || p.pdf_url;
+  const doi = String(p.source_url || '').match(/^https?:\/\/(?:dx\.)?doi\.org\/(10\.\S+)$/i)?.[1];
   const citation = [
     `<meta name="citation_title" content="${esc(p.title)}" />`,
     ...authors.map((a) => `<meta name="citation_author" content="${esc(a)}" />`),
     p.date ? `<meta name="citation_publication_date" content="${esc(String(p.date).replace(/-/g, '/'))}" />` : '',
     `<meta name="citation_abstract_html_url" content="${esc(pageUrl(urlPath))}" />`,
     pdfUrl ? `<meta name="citation_pdf_url" content="${esc(pdfUrl)}" />` : '',
+    doi ? `<meta name="citation_doi" content="${esc(decodeURIComponent(doi))}" />` : '',
   ].filter(Boolean).map((t) => `\n    ${t}`).join('');
 
   // Plain readable version for crawlers; React replaces it as soon as the app loads.
@@ -183,6 +185,7 @@ for (const p of papers) {
       <article>
         <h1>${esc(p.title)}</h1>
         <p>${esc(p.author)}${p.date ? ` · ${esc(p.date)}` : ''}</p>
+${p.source_journal ? `<p>Reprint. Originally published in ${esc(p.source_journal)}</p>` : ''}
         <h2>Abstract</h2>
         <p>${esc(p.abstract)}</p>
         ${pdfUrl ? `<p><a href="${esc(pdfUrl)}">Read the full text (PDF)</a></p>` : ''}

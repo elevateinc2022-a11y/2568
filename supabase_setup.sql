@@ -26,7 +26,8 @@ create table research_papers (
   pdf_url text,
   video_url text,
   source_url text, -- where the paper was originally published
-  license text     -- e.g. 'CC BY 4.0'
+  license text,    -- e.g. 'CC BY 4.0'
+  source_journal text -- journal/publisher a reposted paper first appeared in
 );
 
 -- Enable Row Level Security (RLS)
